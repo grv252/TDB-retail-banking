@@ -1,0 +1,1452 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TDB CRM Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 20px; }
+    .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
+    .animate-fade-in-down { animation: fadeInDown 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.292.0?deps=react@18.2.0",
+        "recharts": "https://esm.sh/recharts@2.12.7?deps=react@18.2.0,react-dom@18.2.0"
+      }
+    }
+  </script>
+
+  <script type="text/babel" data-type="module">
+import React, { useState, createContext, useContext } from 'react';
+import {
+  Menu, Search, Bell, Grid, Network, HelpCircle, Layout, Sparkles, RefreshCw, X, Edit2, 
+  CheckCircle2, AlertTriangle, Phone, Mail, MapPin, ChevronDown, ChevronRight, User, 
+  Briefcase, FileText, Activity, Home, Flag, BarChart2, Users, Hand, CreditCard, 
+  BookOpen, Layers, Star, Info, MessageSquare, Calendar, MoreHorizontal, Check,
+  Wallet, PieChart as PieChartIcon, Shield, Laptop, ArrowUpRight, ArrowDownRight,
+  ThumbsUp, ThumbsDown, History, Link2, File, PhoneCall, PenTool
+} from 'lucide-react';
+import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+
+const LangContext = createContext();
+
+function useT() {
+  const { lang } = useContext(LangContext);
+  return (mn, en) => {
+    if (!en) return mn;
+    if (lang === 'en') return en;
+    if (lang === 'mn') return mn;
+    return `${mn} (${en})`;
+  };
+}
+
+// --- MOCK DATA ---
+const chartColors = ['#1A73E8', '#C2185B', '#C0CA33', '#F59E0B', '#10B981'];
+
+const barData = [
+  { name: '1', deposits: 240, loans: 450 },
+  { name: '2', deposits: 250, loans: 440 },
+  { name: '3', deposits: 265, loans: 435 },
+  { name: '4', deposits: 260, loans: 430 },
+  { name: '5', deposits: 275, loans: 425 },
+  { name: '6', deposits: 285, loans: 420 },
+];
+
+const pieData = [
+  { name: 'MNT', value: 78 },
+  { name: 'USD', value: 16 },
+  { name: 'CNY', value: 6 },
+];
+
+// --- MAIN COMPONENT ---
+export default function TDBCustomer360() {
+  const [activeScreen, setActiveScreen] = useState('home'); // 'home' | 'customer'
+  const [worknextToast, setWorknextToast] = useState(false);
+  const [lang, setLang] = useState('en'); // 'en', 'mn', 'bilingual'
+
+  const t = (mn, en) => {
+    if (!en) return mn;
+    if (lang === 'en') return en;
+    if (lang === 'mn') return mn;
+    return `${mn} (${en})`;
+  };
+
+  const navigateTo = (screen) => {
+    setActiveScreen(screen);
+    window.scrollTo(0, 0);
+  };
+
+  const handleWorknext = () => {
+    setWorknextToast(true);
+    setTimeout(() => setWorknextToast(false), 3000);
+  };
+
+  return (
+    <LangContext.Provider value={{ lang, setLang }}>
+      <div className="flex h-screen w-full bg-[#F0F1F3] overflow-hidden text-[#1A1A1A] font-sans">
+        {/* Left Icon Rail */}
+        <div className="w-[64px] bg-[#0A0A0A] flex flex-col items-center py-4 space-y-6 flex-shrink-0 overflow-y-auto hide-scrollbar z-20">
+          <div className="p-2 bg-white/10 rounded-lg cursor-pointer hover:bg-white/20 transition" title="Search"><Search className="text-white" size={20} /></div>
+          <Home className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} onClick={() => navigateTo('home')} title="Home" />
+          <PhoneCall className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Call" />
+          <Link2 className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Link" />
+          <History className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="History" />
+          <Flag className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Flag" />
+          <BarChart2 className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Charts" />
+          <Users className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="People" />
+          <Hand className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Hand" />
+          <FileText className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Document" />
+          <CreditCard className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Card" />
+          <Layout className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Dashboard" />
+          <BookOpen className="text-white opacity-70 hover:opacity-100 cursor-pointer" size={20} title="Books" />
+        </div>
+
+        <div className="flex-1 flex flex-col overflow-hidden relative">
+          {/* Top App Bar */}
+          <div className="h-14 bg-[#0A0A0A] flex items-center justify-between px-4 flex-shrink-0 z-20 shadow-md">
+            <div className="flex items-center text-white cursor-pointer" onClick={() => navigateTo('home')}>
+              <Menu className="mr-4 opacity-80" size={20} />
+              <span className="font-bold text-lg tracking-wider">BUSINESS NEXT</span>
+            </div>
+            
+            {activeScreen === 'customer' && (
+              <div className="hidden md:flex items-center bg-[#1A1A1A] rounded px-3 py-1.5 border border-gray-800 focus-within:border-gray-500 transition">
+                <span className="text-sm text-gray-300 mr-2 flex items-center cursor-pointer">{t('Харилцагчид', 'Customers')} <ChevronDown size={14} className="ml-1"/></span>
+                <div className="w-px h-4 bg-gray-700 mx-2"></div>
+                <input type="text" placeholder={t('Дэлгэрэнгүй', 'Advanced')} className="bg-transparent text-sm text-white outline-none w-48 xl:w-64" />
+                <Search size={14} className="text-gray-400" />
+              </div>
+            )}
+
+            <div className="flex items-center space-x-4 text-white">
+              {/* Language Toggle */}
+              <div className="hidden md:flex items-center space-x-1 mr-2 bg-[#1A1A1A] p-1 rounded-lg border border-gray-800">
+                <button onClick={() => setLang('en')} className={`px-2 py-1 text-[10px] font-bold rounded transition ${lang === 'en' ? 'bg-[#C2185B] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-white/10'}`}>EN</button>
+                <button onClick={() => setLang('mn')} className={`px-2 py-1 text-[10px] font-bold rounded transition ${lang === 'mn' ? 'bg-[#C2185B] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-white/10'}`}>MN</button>
+                <button onClick={() => setLang('bilingual')} className={`px-2 py-1 text-[10px] font-bold rounded transition ${lang === 'bilingual' ? 'bg-[#C2185B] text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-white/10'}`}>EN/MN</button>
+              </div>
+
+              <div className="relative cursor-pointer hidden sm:block" title="Notifications">
+                <Bell size={18} className="opacity-80 hover:opacity-100" />
+                <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></div>
+              </div>
+              <Grid size={18} className="opacity-80 hover:opacity-100 cursor-pointer hidden sm:block" title="Apps" />
+              <Network size={18} className="opacity-80 hover:opacity-100 cursor-pointer hidden sm:block" title="Network" />
+              <HelpCircle size={18} className="opacity-80 hover:opacity-100 cursor-pointer hidden sm:block" title="Help" />
+              <Layout size={18} className="opacity-80 hover:opacity-100 cursor-pointer hidden sm:block" title="Layout" />
+              
+              <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center font-bold text-sm border-2 border-white/20 cursor-pointer" title="Profile">ДМ</div>
+              
+              {activeScreen === 'home' && (
+                <button className="border border-white/30 hover:bg-white/10 transition px-3 py-1.5 rounded-full text-xs flex items-center">
+                  <RefreshCw size={12} className="mr-1.5"/> {t('Синк', 'Sync')}
+                </button>
+              )}
+              <button onClick={handleWorknext} className="bg-gradient-to-r from-[#F7941E] to-[#C2185B] px-4 py-1.5 rounded-full text-xs font-bold flex items-center shadow-lg hover:opacity-90 transition transform hover:scale-105">
+                <Sparkles size={14} className="mr-1.5" /> WORKNEXT
+              </button>
+            </div>
+          </div>
+
+          {/* Dynamic Toast */}
+          {worknextToast && (
+            <div className="absolute top-16 right-4 bg-white rounded-lg shadow-xl border border-gray-200 p-4 z-50 flex items-start animate-fade-in-down">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#F7941E] to-[#C2185B] flex items-center justify-center text-white mr-3">
+                <Sparkles size={16} />
+              </div>
+              <div>
+                <h4 className="font-bold text-sm">{t('WORKNEXT ажлын орчин', 'WORKNEXT Workspace')}</h4>
+                <p className="text-xs text-gray-500 mt-1">Starting intelligent workflow...</p>
+              </div>
+            </div>
+          )}
+
+          {/* Main Content Area */}
+          <div className="flex-1 overflow-auto hide-scrollbar">
+            {activeScreen === 'home' ? (
+              <ScreenHome onNavigate={navigateTo} />
+            ) : (
+              <ScreenCustomer360 onNavigate={navigateTo} />
+            )}
+          </div>
+
+          {/* Global Footer */}
+          <div className="py-2 px-6 text-[10px] text-gray-500 flex justify-between items-center border-t border-gray-200 bg-white flex-shrink-0">
+            <span>{t('© Copyright 2026, бүх эрх хуулиар хамгаалагдсан', '© Copyright 2026, All rights reserved')}</span>
+            <span className="hidden sm:inline">Generated in 0.421 s</span>
+            <span className="font-medium">powered by BUSINESS NEXT</span>
+          </div>
+        </div>
+      </div>
+    </LangContext.Provider>
+  );
+}
+
+// --- SCREEN A: RM COCKPIT / HOME ---
+function ScreenHome({ onNavigate }) {
+  const t = useT();
+  const tabs = [
+    t('Өдрийн төлөвлөгөө', 'Day Plan'), 
+    t('Улирлын оролцоо', 'QTD Engagements'), 
+    t('Борлуулалтын KPI', 'QTD Sales KPI'), 
+    t('Үйлчилгээний KPI', 'QTD Service KPI'), 
+    t('Чат шинжилгээ', 'Chat Analytics'), 
+    t('Сарын төлөвлөгөө', 'Month Plan'), 
+    t('Түргэн үйлдэл', 'Quick Actions')
+  ];
+  
+  return (
+    <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto animate-fade-in">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">{t('Тавтай морил, Д.Мөнхбат', 'Welcome, D. Munkhbat')}</h1>
+        <p className="text-sm text-gray-500 mt-1">{t('Харилцагчийн менежер', 'Relationship Manager')} · 03/06/2026</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex overflow-x-auto pb-2 mb-6 hide-scrollbar space-x-2">
+        {tabs.map((tab, i) => (
+          <button key={i} className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition ${i === 0 ? 'bg-[#0A0A0A] text-white shadow' : 'bg-white text-gray-600 border border-[#ECECEC] hover:bg-gray-50'}`}>
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {/* Widgets Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        {/* Nudges */}
+        <div className="bg-white rounded-2xl border border-[#ECECEC] p-5 shadow-sm hover:shadow transition">
+          <h3 className="font-bold text-[#C2185B] mb-4 flex items-center"><Activity size={18} className="mr-2"/> {t('Сэргээлт/Нудж', 'Nudges')}</h3>
+          <ul className="space-y-4">
+            <li className="flex items-start cursor-pointer hover:bg-blue-50/50 p-2 -mx-2 rounded transition" onClick={() => onNavigate('customer')}>
+              <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm mr-3 border border-blue-200">ББ</div>
+              <div className="flex-1">
+                <div className="font-semibold text-[#1A73E8] hover:underline">{t('Б.Батбаяр', 'Mr. B. Batbayar')}</div>
+                <div className="text-xs text-gray-600 mt-0.5 leading-snug">{t('Урьдчилан зөвшөөрөгдсөн нэмэлт зээл!', 'Pre-approved Top-Up!')}</div>
+              </div>
+              <div className="text-[10px] text-gray-400">12m</div>
+            </li>
+            <li className="flex items-start p-2 -mx-2">
+              <div className="w-10 h-10 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-bold text-sm mr-3 border border-green-200">ГЭ</div>
+              <div className="flex-1">
+                <div className="font-semibold text-gray-800">{t('Г.Энхжаргал', 'G. Enkhjargal')}</div>
+                <div className="text-xs text-gray-600 mt-0.5 leading-snug">{t('Авто даатгалд тэнцсэн', 'Eligible for Motor Insurance')}</div>
+              </div>
+              <div className="text-[10px] text-gray-400">1h</div>
+            </li>
+            <li className="flex items-start p-2 -mx-2">
+              <div className="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm mr-3 border border-purple-200">ЖН</div>
+              <div className="flex-1">
+                <div className="font-semibold text-gray-800">{t('Ж.Нарантуяа', 'J. Narantuya')}</div>
+                <div className="text-xs text-gray-600 mt-0.5 leading-snug">{t('Хүүгийн хувь шинэчлэх санал', 'Interest Rate Revision')}</div>
+              </div>
+              <div className="text-[10px] text-gray-400">3h</div>
+            </li>
+          </ul>
+        </div>
+
+        {/* Progress Tracker */}
+        <div className="bg-white rounded-2xl border border-[#ECECEC] p-5 shadow-sm hover:shadow transition">
+          <h3 className="font-bold text-[#C2185B] mb-4 flex items-center"><TargetIcon size={18} className="mr-2"/> {t('Явцын хяналт', 'Progress Tracker')}</h3>
+          <div className="mt-4">
+            <div className="flex justify-between text-sm mb-1">
+              <span className="font-medium text-gray-700">{t('Уулзалт', 'Meetings')}</span>
+              <span className="font-bold">5 / 10</span>
+            </div>
+            <div className="w-full bg-gray-100 rounded-full h-2.5">
+              <div className="bg-[#1A73E8] h-2.5 rounded-full" style={{ width: '50%' }}></div>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">{t('5 уулзалт дутуу байна', '5 meetings remaining out of 10 meetings')}</p>
+          </div>
+          <div className="mt-6">
+            <div className="flex justify-between text-sm mb-1">
+              <span className="font-medium text-gray-700">{t('Борлуулалт', 'Sales closed')}</span>
+              <span className="font-bold">₮450M / ₮1B</span>
+            </div>
+            <div className="w-full bg-gray-100 rounded-full h-2.5">
+              <div className="bg-[#10B981] h-2.5 rounded-full" style={{ width: '45%' }}></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Churn */}
+        <div className="bg-white rounded-2xl border border-[#ECECEC] p-5 shadow-sm hover:shadow transition relative overflow-hidden">
+          <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-50 rounded-full opacity-50 pointer-events-none"></div>
+          <h3 className="font-bold text-[#C2185B] mb-4 flex items-center"><AlertTriangle size={18} className="mr-2"/> {t('Гээгдэх магадлалтай', 'Likely to Churn')}</h3>
+          <div className="flex items-end space-x-4 mb-2">
+            <span className="text-5xl font-extrabold text-[#DC2626]">5</span>
+            <div className="flex items-center text-[#DC2626] font-medium bg-red-50 px-2 py-1 rounded text-sm mb-1">
+              <ArrowUpRight size={14} className="mr-1"/> 1%
+            </div>
+          </div>
+          <p className="text-sm text-gray-600 mt-2 leading-relaxed">{t('Сүүлийн сараас гээгдэх хувь нэмэгдсэн. Яаралтай арга хэмжээ авна уу.', 'Increment in churn rate. Please take action.')}</p>
+          <button className="mt-4 text-sm text-[#1A73E8] font-medium hover:underline">{t('Харилцагчдыг харах', 'View Customers')} →</button>
+        </div>
+
+        {/* Insight */}
+        <div className="bg-white rounded-2xl border border-[#ECECEC] p-5 shadow-sm hover:shadow transition lg:col-span-2">
+          <h3 className="font-bold text-[#C2185B] mb-4 flex items-center"><Star size={18} className="mr-2"/> {t('Дотоод дүгнэлт', 'Insight')}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-4">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-blue-100 text-blue-600 rounded mr-2"><ArrowUpRight size={16}/></div>
+                <h4 className="font-bold text-gray-800 text-sm">{t('Хөндлөн/дээш борлуулалт', 'Cross-/Up-sell')}</h4>
+              </div>
+              <p className="text-sm text-gray-700">{t('15%-аар нэмэгдүүлэх боломжтой', 'Increase by 15%')}</p>
+              <div className="mt-3 text-xs text-blue-600 font-medium cursor-pointer">{t('Дэлгэрэнгүй зөвлөмж', 'Detailed Recommendations')}</div>
+            </div>
+            <div className="bg-green-50/50 border border-green-100 rounded-xl p-4">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-green-100 text-green-600 rounded mr-2"><Wallet size={16}/></div>
+                <h4 className="font-bold text-gray-800 text-sm">{t('Зээлийн багц өсгөх', 'Grow Loan Portfolio')}</h4>
+              </div>
+              <p className="text-sm text-gray-700">{t('Одоо ₮12 тэрбум → Зорилт ₮15 тэрбум', 'Current ₮12B → Target ₮15B')}</p>
+              <div className="w-full bg-green-200 rounded-full h-1.5 mt-3">
+                <div className="bg-green-600 h-1.5 rounded-full" style={{ width: '80%' }}></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Birthdays */}
+        <div className="bg-white rounded-2xl border border-[#ECECEC] p-5 shadow-sm hover:shadow transition">
+          <h3 className="font-bold text-[#C2185B] mb-4 flex items-center"><Calendar size={18} className="mr-2"/> {t('Төрсөн өдөр / Ой', 'Birthdays / Anniversaries')}</h3>
+          <div className="space-y-3">
+            <div className="flex items-center">
+              <div className="w-8 h-8 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center font-bold text-xs mr-3">СО</div>
+              <div className="flex-1 text-sm"><span className="font-medium text-gray-800">{t('С.Оюунчимэг', 'S. Oyunchimeg')}</span> <span className="text-xs text-gray-500">(Affluent)</span></div>
+              <div className="text-pink-600 text-xs font-medium">{t('Өнөөдөр', 'Today')}</div>
+            </div>
+            <div className="flex items-center">
+              <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs mr-3">ББ</div>
+              <div className="flex-1 text-sm"><span className="font-medium text-gray-800">{t('Б.Батбаяр', 'B. Batbayar')}</span> <span className="text-xs text-gray-500">(Platinum)</span></div>
+              <div className="text-gray-400 text-xs">{t('Маргааш', 'Tomorrow')}</div>
+            </div>
+            <div className="flex items-center">
+              <div className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-xs mr-3">ТГ</div>
+              <div className="flex-1 text-sm"><span className="font-medium text-gray-800">{t('Т.Ганболд', 'T. Ganbold')}</span> <span className="text-xs text-gray-500">(Mass)</span></div>
+              <div className="text-gray-400 text-xs">{t('3 хоног', 'In 3 days')}</div>
+            </div>
+          </div>
+          <button className="mt-4 w-full py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded text-xs font-medium text-gray-600 transition">{t('Мэндчилгээ илгээх', 'Send Greetings')}</button>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// Helper icon component
+function TargetIcon(props) {
+  return <svg {...props} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>;
+}
+
+// --- SCREEN B: CUSTOMER 360 ---
+function ScreenCustomer360({ onNavigate }) {
+  const t = useT();
+  const [activeMainTab, setActiveMainTab] = useState('summary');
+
+  const MAIN_TABS = [
+    { id: 'summary', label: t('Хураангуй', 'Summary') },
+    { id: 'rel_overview', label: t('Харилцааны тойм', 'Relationship Overview') },
+    { id: 'alerts', label: t('Сэрэмжлүүлэг & Үйлдэл', 'Alerts & Actions') },
+    { id: 'detailed', label: t('Дэлгэрэнгүй мэдээлэл', 'Detailed Information') },
+    { id: 'financial', label: t('Санхүүгийн зураглал', 'Financial Snapshot') },
+    { id: 'profile', label: t('Профайл', 'Profile'), hidden: true },
+    { id: 'interactions', label: t('Харилцаа & Үйл ажиллагаа', 'Interactions'), hidden: true },
+    { id: 'leads_cases', label: t('Лид & Кэйс', 'Leads & Cases'), hidden: true },
+  ];
+
+  const visibleTabs = MAIN_TABS.filter(tb => !tb.hidden);
+  const hiddenTabs = MAIN_TABS.filter(tb => tb.hidden);
+
+  return (
+    <div className="flex flex-col h-full bg-[#F0F1F3] animate-fade-in">
+      {/* CUSTOMER HEADER BAND */}
+      <div className="bg-white border-b border-[#ECECEC] px-4 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between shadow-sm z-10 flex-shrink-0">
+        <div className="flex items-center space-x-6 overflow-x-auto hide-scrollbar flex-1">
+          <HeaderItem label={t('ДАНСНЫ ДУГААР', 'ACCOUNT ID')} value="00014820" />
+          <div className="w-px h-8 bg-gray-200"></div>
+          <HeaderItem label={t('ХАРИЛЦАГЧИЙН НЭР', 'CUSTOMER NAME')} value={t('Б.Батбаяр', 'Mr. B. Batbayar')} bold />
+          <div className="w-px h-8 bg-gray-200"></div>
+          <HeaderItem label={t('БҮЛГИЙН ДУГААР', 'GROUP ID')} value="308120" />
+          <div className="w-px h-8 bg-gray-200"></div>
+          <HeaderItem label={t('ХАРИЛЦАГЧ БОЛСОН', 'CUSTOMER SINCE')} value="09/11/2016" />
+          <div className="w-px h-8 bg-gray-200"></div>
+          <HeaderItem label={t('САЛБАР/СЕГМЕНТ', 'SEGMENT')} value={t('Платинум', 'Platinum')} />
+          <div className="w-px h-8 bg-gray-200"></div>
+          <HeaderItem label={t('ХАРИЛЦАГЧИЙН МЕНЕЖЕР', 'PRIMARY RM')} value={<span className="text-[#1A73E8] hover:underline cursor-pointer">{t('Д.Мөнхбат', 'D. Munkhbat')}</span>} />
+        </div>
+        
+        <div className="flex items-center space-x-3 ml-4 mt-2 lg:mt-0">
+          <button className="px-3 py-1 bg-white border border-gray-300 rounded-full text-xs font-medium hover:bg-gray-50">{t('Pulse', 'Pulse')}</button>
+          <button className="px-3 py-1 bg-white border border-gray-300 rounded-full text-xs font-medium hover:bg-gray-50">{t('Үйлдлийн төв', 'Action Center')}</button>
+          <button className="px-3 py-1 bg-white border border-gray-300 rounded-full text-xs font-medium hover:bg-gray-50 flex items-center">
+            {t('Холбоос', 'Related Links')} <ChevronDown size={12} className="ml-1"/>
+          </button>
+          <button className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-full"><Layers size={16}/></button>
+          <button onClick={() => onNavigate('home')} className="p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-500 rounded-full border border-gray-200 ml-2 transition">
+            <X size={16}/>
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-1 overflow-hidden p-4 space-x-4">
+        {/* LEFT PROFILE CARD (Static) */}
+        <div className="w-[320px] lg:w-[360px] flex-shrink-0 flex flex-col">
+          <LeftProfileCard />
+        </div>
+
+        {/* MAIN TAB CONTENT AREA */}
+        <div className="flex-1 flex flex-col bg-white rounded-2xl border border-[#ECECEC] shadow-sm overflow-hidden">
+          
+          {/* Main Tab Strip */}
+          <div className="flex items-center px-4 py-3 border-b border-gray-100 flex-shrink-0 overflow-x-auto hide-scrollbar space-x-2">
+            {visibleTabs.map(tab => (
+              <button key={tab.id} onClick={() => setActiveMainTab(tab.id)} 
+                className={`whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${activeMainTab === tab.id ? 'bg-[#0A0A0A] text-white shadow-md' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'}`}>
+                {tab.label}
+              </button>
+            ))}
+            <MenuDropdown tabs={hiddenTabs} activeId={activeMainTab} onSelect={setActiveMainTab} />
+          </div>
+
+          {/* Dynamic Tab Content */}
+          <div className="flex-1 overflow-auto bg-white p-6 relative">
+            {activeMainTab === 'summary' && <TabSummary />}
+            {activeMainTab === 'rel_overview' && <TabRelOverview />}
+            {activeMainTab === 'alerts' && <TabAlerts />}
+            {activeMainTab === 'detailed' && <TabDetailedInfo />}
+            {activeMainTab === 'financial' && <TabFinancial />}
+            {activeMainTab === 'profile' && <TabProfile />}
+            {activeMainTab === 'interactions' && <TabInteractions />}
+            {activeMainTab === 'leads_cases' && <TabLeadsCases />}
+          </div>
+
+          {/* Tab Content Bottom Action Bar */}
+          <div className="border-t border-gray-100 bg-gray-50/50 p-3 flex items-center justify-end space-x-3 text-xs font-medium flex-shrink-0">
+            <button className="px-4 py-1.5 border border-gray-300 rounded hover:bg-gray-100 text-gray-700">{t('Засах', 'Edit')}</button>
+            <button className="px-4 py-1.5 border border-[#C2185B] text-[#C2185B] rounded hover:bg-pink-50">{t('Карт хөндлөн борлуулалт', 'Cards Cross-Sell')}</button>
+            <button className="px-4 py-1.5 border border-gray-300 rounded hover:bg-gray-100 text-gray-700">CKYC</button>
+            <button className="px-4 py-1.5 bg-gray-200 rounded hover:bg-gray-300 text-gray-800" onClick={() => onNavigate('home')}>{t('Хаах', 'Close')}</button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Workspace Footer Line */}
+      <div className="text-center pb-2 text-[10px] text-gray-400">
+        {t('Үүсгэсэн: Д.Мөнхбат — 06/05/2024 10:49 · Сүүлд зассан: Д.Мөнхбат — 02/06/2026 12:30', 'Created by: D. Munkhbat — 06/05/2024 10:49 · Last modified: D. Munkhbat — 02/06/2026 12:30')}
+      </div>
+    </div>
+  );
+}
+
+function HeaderItem({ label, value, bold }) {
+  return (
+    <div className="flex flex-col whitespace-nowrap">
+      <span className="text-[10px] font-bold text-gray-500 mb-0.5">{label}</span>
+      <span className={`text-sm ${bold ? 'font-bold text-gray-900' : 'text-gray-700'}`}>{value}</span>
+    </div>
+  );
+}
+
+function MenuDropdown({ tabs, activeId, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const isActive = tabs.some(t => t.id === activeId);
+
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen(!open)} className={`p-1.5 rounded-full border transition-colors ${isActive ? 'bg-[#0A0A0A] text-white border-black' : 'bg-gray-50 text-gray-600 hover:bg-gray-200 border-gray-200'}`}>
+        <ChevronDown size={14} />
+      </button>
+      {open && (
+        <div className="absolute top-full right-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-xl py-2 z-50">
+          {tabs.map(tab => (
+            <button key={tab.id} onClick={() => { onSelect(tab.id); setOpen(false); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium flex items-center justify-between ${activeId === tab.id ? 'bg-[#FCE4EC] text-[#C2185B]' : 'text-gray-700 hover:bg-gray-50'}`}>
+              {tab.label} {activeId === tab.id && <Check size={14}/>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- LEFT PROFILE CARD ---
+function LeftProfileCard() {
+  const t = useT();
+  const [segment, setSegment] = useState('key_info');
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#ECECEC] shadow-sm flex flex-col h-full overflow-hidden">
+      {/* Header static area */}
+      <div className="p-5 border-b border-gray-100 flex flex-col items-center relative bg-gradient-to-b from-gray-50 to-white">
+        <button className="absolute top-4 right-4 p-1.5 bg-gray-100 rounded-full text-gray-500 hover:text-[#C2185B] transition"><Edit2 size={14}/></button>
+        <div className="w-20 h-20 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm mb-3">ББ</div>
+        <h2 className="text-lg font-bold text-gray-900">{t('Б.Батбаяр', 'Mr. B. Batbayar')}</h2>
+        <p className="text-sm text-[#1A73E8] font-medium mt-0.5 mb-3">ID: 00014820</p>
+        
+        <div className="w-full flex items-center justify-center space-x-2 text-xs text-gray-500 bg-gray-50 py-1.5 rounded-md border border-gray-100">
+          <span className="font-medium mr-1">{t('Хэрэглэгчид', 'Users')}:</span>
+          <div className="flex -space-x-1.5">
+            <div className="w-5 h-5 rounded-full bg-gray-300 border border-white"></div>
+            <div className="w-5 h-5 rounded-full bg-blue-300 border border-white"></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Segmented Control */}
+      <div className="px-4 py-3 bg-white">
+        <div className="flex bg-gray-100 p-1 rounded-lg">
+          <button onClick={() => setSegment('key_info')} className={`flex-1 py-1.5 text-[11px] font-bold rounded-md transition-all ${segment === 'key_info' ? 'bg-white shadow-sm text-[#1A1A1A]' : 'text-gray-500 hover:text-gray-700'}`}>{t('Үндсэн мэдээлэл', 'Key Info')}</button>
+          <button onClick={() => setSegment('products')} className={`flex-1 py-1.5 text-[11px] font-bold rounded-md transition-all ${segment === 'products' ? 'bg-white shadow-sm text-[#1A1A1A]' : 'text-gray-500 hover:text-gray-700'}`}>{t('Авсан бүтээгдэхүүн', 'Products')}</button>
+          <button onClick={() => setSegment('cross_sell')} className={`flex-1 py-1.5 text-[11px] font-bold rounded-md transition-all ${segment === 'cross_sell' ? 'bg-white shadow-sm text-[#C2185B]' : 'text-gray-500 hover:text-gray-700'}`}>{t('Хөндлөн борлуулалт', 'Cross-Sell')}</button>
+        </div>
+      </div>
+
+      {/* Content Area */}
+      <div className="flex-1 overflow-y-auto px-5 pb-5 custom-scrollbar">
+        {segment === 'key_info' && (
+          <div className="space-y-4 animate-fade-in text-sm">
+            <div className="grid grid-cols-2 gap-y-3 gap-x-2">
+              <KV label={t('ЦИФ', 'CIF Number')} value="51002948" />
+              <KV label={t('Төлөв', 'Status')} value={<span className="text-green-600 font-medium">{t('Идэвхтэй', 'Active')}</span>} />
+              <KV label={t('Утас', 'Contact')} value="+976 9911****" />
+              <KV label={t('KYC шалгалт', 'KYC Check')} value={`✅ ${t('Баталгаажсан', 'Verified')}`} />
+              <KV label={t('Зээлийн оноо', 'Credit Score')} value={<span className="text-[#1A73E8] font-bold">720</span>} />
+              <KV label={t('Харилцагчийн сегмент', 'Customer Segment')} value={t('HNI (Өндөр орлоготой)', 'HNI')} />
+              <KV label={t('Дундаж үлдэгдэл', 'Avg Monthly Balance')} value="₮28.4M" />
+              <KV label={t('Кредит картын тоо', 'No. of Credit Cards')} value="2" />
+            </div>
+            <div className="border-t border-gray-100 pt-3">
+              <KV label={t('Хаяг', 'Address')} value={t('Сүхбаатар дүүрэг, 1-р хороо, Энх тайвны өргөн чөлөө 19, Улаанбаатар, Монгол', 'Sükhbaatar district, Khoroo 1, Peace Avenue 19, Ulaanbaatar, Mongolia')} block />
+            </div>
+            
+            {/* Mini Financial Strip */}
+            <div className="mt-4 bg-gray-50 rounded-xl p-3 border border-gray-100 space-y-2">
+              <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{t('Санхүүгийн хураангуй', 'Financials')}</h4>
+              <MiniStat label={t('Нийт хадгаламж', 'Total Deposits')} value="₮285,000,000" />
+              <MiniStat label={t('Нийт зээл', 'Total Loans')} value="₮420,000,000" />
+              <MiniStat label={t('Сарын дундаж үлдэгдэл', 'Avg Bal')} value="₮28,400,000" />
+              <MiniStat label={t('Цалингийн орлого/сар', 'Salary')} value="₮6,500,000" />
+              <MiniStat label={t('Харилцааны хугацаа', 'Tenure')} value={t('9 жил', '9 yrs')} highlight />
+            </div>
+          </div>
+        )}
+
+        {segment === 'products' && (
+          <div className="space-y-3 animate-fade-in">
+            <ProductRow name={t('Харилцах данс — MNT/USD/CNY', 'Current Account')} balance="₮12.4M" status="active" />
+            <ProductRow name={t('Хугацаатай хадгаламж', 'Term Deposit')} balance="₮150,000,000 @ 12.6%" status="warning" note={t('дуусах 30 хоног дотор', 'due within 30 days')} />
+            <ProductRow name={t('Хүүхдийн хадгаламж', "Children's Deposit")} balance="₮25,000,000" status="active" />
+            <ProductRow name={t('Ипотекийн 6%-ийн зээл', '6% Mortgage Loan')} balance={`${t('үлдэгдэл', 'balance')} ₮310,000,000`} status="active" />
+            <ProductRow name={t('Шинэ автомашины зээл', 'New Car Loan')} balance={`${t('үлдэгдэл', 'balance')} ₮95,000,000`} status="active" />
+            <ProductRow name={t('Алтан карт', 'Golden Credit Card')} balance={`${t('лимит', 'limit')} ₮15,000,000`} status="active" note={`${t('ашиглалт', 'utilization')} 62%`} />
+            <ProductRow name={t('Britto Platinum дебит карт', 'Britto Platinum Debit')} status="active" />
+            <ProductRow name={t('Цалингийн T карт', 'Salary T Card')} status="active" />
+            <ProductRow name="TDB Online · TDB Pay · Apple Pay" status="active" />
+            <ProductRow name={t('Даатгал — амь нас, эрүүл мэнд', 'Bancassurance')} status="active" />
+          </div>
+        )}
+
+        {segment === 'cross_sell' && (
+          <div className="space-y-4 animate-fade-in">
+            <InsightCard 
+              title={t('Платинум багц руу шилжүүлэх', 'Upgrade to Platinum bundle')}
+              reason={t('AUM ₮285сая, харилцааны хугацаа 9 жил.', 'AUM ₮285M, tenure 9 years.')}
+              action={t('Санал илгээх', 'Send Offer')}
+            />
+            <InsightCard 
+              title={t('Цахилгаан автомашины зээл', 'Pre-approved EV Green Loan')}
+              reason={t('Цалин ₮6.5сая, ипотекийн төлөлт цэвэр, DTI < 45%.', 'Salary ₮6.5M, clean mortgage payment, DTI < 45%.')}
+              action={t('Лид үүсгэх', 'Create Lead')}
+              highlight
+            />
+            <InsightCard 
+              title={t('Хүүнээс хүү бодох хадгаламж', 'Compound-interest Deposit')}
+              reason={t('₮150сая хадгаламж 30 хоногт дуусна.', '₮150M deposit matures in 30 days.')}
+              action={t('Сануулга өгөх', 'Remind')}
+            />
+            <InsightCard 
+              title={t('Эхнэрт Britto Lady карт + Хүүхдийн хадгаламж нэмэгдүүлэх', 'Britto Lady Card + Children Deposit top-up')}
+              reason={t('Гэр бүлийн харилцаа гүнзгийрүүлэх зорилт.', 'Family relationship deepening objective.')}
+              action={t('Лид үүсгэх', 'Create Lead')}
+            />
+            <InsightCard 
+              title={t('Кастодиан/хөрөнгө оруулалт', 'Custodian / Investment referral')}
+              reason={t('Affluent segment, илүүдэл хөрвөх чадвар.', 'Affluent segment, excess liquidity.')}
+              action={t('Мэргэжилтэнд шилжүүлэх', 'Refer')}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function KV({ label, value, block }) {
+  return (
+    <div className={block ? 'col-span-2' : ''}>
+      <div className="text-[10px] text-gray-500 font-medium leading-tight mb-0.5">{label}</div>
+      <div className="text-xs font-semibold text-gray-900 leading-tight">{value}</div>
+    </div>
+  );
+}
+
+function MiniStat({ label, value, highlight }) {
+  return (
+    <div className="flex justify-between items-center text-xs border-b border-gray-100 last:border-0 pb-1 last:pb-0">
+      <span className="text-gray-600 truncate mr-2" title={label}>{label}</span>
+      <span className={`font-bold whitespace-nowrap ${highlight ? 'text-[#C2185B]' : 'text-gray-900'}`}>{value}</span>
+    </div>
+  );
+}
+
+function ProductRow({ name, balance, status, note }) {
+  const dotColor = status === 'warning' ? 'bg-amber-400' : 'bg-green-500';
+  return (
+    <div className="py-2 border-b border-gray-100 last:border-0 hover:bg-gray-50 rounded px-1 transition">
+      <div className="flex items-start">
+        <div className={`w-2 h-2 rounded-full ${dotColor} mt-1 mr-2 flex-shrink-0`}></div>
+        <div>
+          <div className="text-xs font-semibold text-gray-800 leading-tight">{name}</div>
+          {balance && <div className="text-xs font-bold text-gray-600 mt-0.5">{balance}</div>}
+          {note && <div className="text-[10px] text-amber-600 mt-0.5 bg-amber-50 inline-block px-1 rounded">{note}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InsightCard({ title, reason, action, highlight }) {
+  const t = useT();
+  return (
+    <div className={`p-3 rounded-xl border ${highlight ? 'border-[#C2185B] bg-[#FCE4EC]/30' : 'border-gray-200 bg-white'} shadow-sm`}>
+      <h4 className="text-xs font-bold text-gray-900 leading-snug mb-1">{title}</h4>
+      <p className="text-[10px] text-gray-600 leading-tight mb-2"><span className="font-semibold text-gray-800">{t('Шалтгаан:', 'Reason:')}</span> {reason}</p>
+      <button className={`w-full py-1.5 rounded text-xs font-medium transition ${highlight ? 'bg-[#C2185B] text-white hover:bg-pink-700' : 'bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100'}`}>
+        {action}
+      </button>
+    </div>
+  );
+}
+
+// --- TAB SUB-COMPONENTS ---
+
+function SubTabStrip({ tabs, active, onChange }) {
+  return (
+    <div className="flex items-center space-x-2 mb-6 border-b border-gray-100 pb-2 overflow-x-auto hide-scrollbar">
+      {tabs.map(tb => (
+        <button key={tb.id} onClick={() => onChange(tb.id)} 
+          className={`whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${active === tb.id ? 'bg-[#C0CA33] text-[#1A1A1A] shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+          {tb.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SectionTitle({ children }) {
+  return <h3 className="text-base font-bold text-[#C2185B] mb-4 flex items-center">{children}</h3>;
+}
+
+// TAB 1: SUMMARY
+function TabSummary() {
+  const t = useT();
+  return (
+    <div className="animate-fade-in max-w-5xl">
+      <SectionTitle><Activity size={18} className="mr-2"/> {t('Тойм', 'Overview')}</SectionTitle>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+        <div className="p-4 rounded-xl border border-gray-200 bg-gradient-to-br from-white to-gray-50 shadow-sm">
+          <div className="text-xs text-gray-500 mb-1 font-medium">{t('Нийт хөрөнгө', 'Total AUM')}</div>
+          <div className="text-xl font-bold text-gray-900">₮285,000,000</div>
+        </div>
+        <div className="p-4 rounded-xl border border-gray-200 bg-gradient-to-br from-white to-gray-50 shadow-sm">
+          <div className="text-xs text-gray-500 mb-1 font-medium">{t('Нийт өр төлбөр', 'Total Liabilities')}</div>
+          <div className="text-xl font-bold text-gray-900">₮420,000,000</div>
+        </div>
+        <div className="p-4 rounded-xl border border-green-100 bg-gradient-to-br from-green-50 to-white shadow-sm">
+          <div className="text-xs text-green-700 mb-1 font-medium">{t('Цэвэр харилцааны үнэ цэн', 'Net Relationship Value (NRV)')}</div>
+          <div className="text-xl font-bold text-green-800">₮18,200,000</div>
+        </div>
+        <div className="p-4 rounded-xl border border-[#FCE4EC] bg-gradient-to-br from-pink-50 to-white shadow-sm">
+          <div className="text-xs text-[#C2185B] mb-1 font-medium">{t('Харилцагчийн төрөл', 'Customer Type')}</div>
+          <div className="text-lg font-bold text-[#C2185B] leading-tight mt-1">{t('Жижиглэн — Платинум', 'Retail — Platinum')}</div>
+        </div>
+      </div>
+
+      <SectionTitle><User size={18} className="mr-2"/> {t('Харилцаа товчоор', 'Relationship at a glance')}</SectionTitle>
+      <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+        <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-500">{t('Нийт бүтээгдэхүүн', 'Total products held')}</span><span className="font-bold">9</span></div>
+        <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-500">{t('Бүтэц', 'Breakdown')}</span><span className="font-medium">{t('Зээл 2 · Хадгаламж 2 · Карт 3', 'Loans 2 · Deposits 2 · Cards 3')}</span></div>
+        <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-500">{t('Сүүлчийн холбоо барьсан', 'Last contact')}</span><span className="font-medium">28/05/2026 — {t('Утас', 'Call')}</span></div>
+        <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-500">{t('Дараагийн ажил', 'Next action')}</span><span className="font-bold text-[#1A73E8]">{t('Хадгаламж сунгах яриа — 12/06', 'Deposit renewal — 12/06')}</span></div>
+        <div className="flex justify-between"><span className="text-gray-500">KYC</span><span className="font-bold text-green-600">✅ {t('Баталгаажсан', 'Verified')}</span></div>
+        <div className="flex justify-between"><span className="text-gray-500">{t('Эрсдэл', 'Churn risk')}</span><span className="font-bold text-red-600">{t('Өндөр', 'High')}</span></div>
+      </div>
+
+      <SectionTitle><Sparkles size={18} className="mr-2"/> {t('Түргэн үйлдэл', 'Quick Actions')}</SectionTitle>
+      <div className="flex flex-wrap gap-3">
+        <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center shadow-sm"><Mail size={16} className="mr-2 text-gray-500"/> {t('Имэйл бичих', 'Compose Email')}</button>
+        <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center shadow-sm"><PhoneCall size={16} className="mr-2 text-gray-500"/> {t('Дуудлага бүртгэх', 'Log a Call')}</button>
+        <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center shadow-sm"><Calendar size={16} className="mr-2 text-gray-500"/> {t('Уулзалт', 'Appointment')}</button>
+        <button className="px-4 py-2 bg-[#C2185B] border border-[#C2185B] text-white rounded-lg text-sm font-medium hover:bg-pink-700 flex items-center shadow-sm"><Hand size={16} className="mr-2"/> {t('Санал илгээх', 'Send Offer')}</button>
+      </div>
+    </div>
+  );
+}
+
+// TAB 2: RELATIONSHIP OVERVIEW
+function TabRelOverview() {
+  const t = useT();
+  return (
+    <div className="animate-fade-in grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl">
+      <div>
+        <SectionTitle><Layers size={18} className="mr-2"/> {t('Бүтээгдэхүүн', 'Products')}</SectionTitle>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <ProdTile icon={<Wallet size={24}/>} name={t('Хадгаламж', 'Deposits')} active />
+          <ProdTile icon={<Briefcase size={24}/>} name={t('Зээл', 'Loans')} active />
+          <ProdTile icon={<CreditCard size={24}/>} name={t('Карт', 'Cards')} active />
+          <ProdTile icon={<Laptop size={24}/>} name={t('Дижитал банк', 'Digital')} active />
+          <ProdTile icon={<Shield size={24}/>} name={t('Даатгал', 'Insurance')} active />
+          <ProdTile icon={<ArrowUpRight size={24}/>} name={t('Хөрөнгө оруулалт', 'Invest')} />
+        </div>
+      </div>
+      <div>
+        <SectionTitle><History size={18} className="mr-2"/> {t('Холбоо барьж байх', 'Keep In Touch')}</SectionTitle>
+        <div className="relative border-l-2 border-gray-200 ml-3 pl-5 space-y-6">
+          <TimelineItem date="30 АПР" title={t('Хадгаламж дуусах сануулга', 'Deposit Maturity')} status={t('Явцын дунд', 'In Progress')} priority={t('Өндөр', 'High')} action={t('Сунгалт ярих', 'Discuss Renewal')} badge={t('Боломж', 'Opportunity')} badgeColor="bg-green-100 text-green-700" />
+          <TimelineItem date="28 АПР" title={t('Өндөр үлдэгдлийн хяналт', 'High Balance Review')} status={t('Явцын дунд', 'In Progress')} priority={t('Дунд', 'Medium')} action={t('Хөрөнгө оруулалт санал болгох', 'Suggest Investment')} badge={t('Оролцоо', 'Engagement')} badgeColor="bg-blue-100 text-blue-700" />
+          <TimelineItem date="15 МАЙ" title={t('Ипотекийн төлбөрийн дараах яриа', 'Mortgage Follow-Up')} status={t('Хийгдсэн', 'Done')} priority={t('Хэвийн', 'Normal')} action={t('Сэтгэл ханамж тандах', 'Check Satisfaction')} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProdTile({ icon, name, active }) {
+  return (
+    <div className={`p-4 rounded-xl border flex flex-col items-center text-center relative ${active ? 'border-green-200 bg-green-50/30 shadow-sm' : 'border-gray-200 bg-gray-50 opacity-60'}`}>
+      {active && <div className="absolute top-2 right-2 text-green-500"><CheckCircle2 size={16}/></div>}
+      <div className={`mb-2 ${active ? 'text-green-600' : 'text-gray-400'}`}>{icon}</div>
+      <div className="text-xs font-bold text-gray-800 leading-tight">{name}</div>
+    </div>
+  );
+}
+
+function TimelineItem({ date, title, status, priority, action, badge, badgeColor }) {
+  const t = useT();
+  return (
+    <div className="relative">
+      <div className="absolute -left-[27px] top-1 w-3 h-3 bg-white border-2 border-[#C2185B] rounded-full z-10"></div>
+      <div className="text-xs font-bold text-gray-500 mb-1">{date}</div>
+      <div className="bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow transition">
+        <div className="flex justify-between items-start mb-2">
+          <h4 className="text-sm font-bold text-gray-900 leading-tight pr-2">{title}</h4>
+          {badge && <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${badgeColor} whitespace-nowrap`}>{badge}</span>}
+        </div>
+        <div className="text-xs text-gray-600 mb-2 space-y-0.5">
+          <div><span className="font-medium text-gray-400">{t('Төлөв:', 'Status:')}</span> {status}</div>
+          <div><span className="font-medium text-gray-400">{t('Ач холбогдол:', 'Priority:')}</span> {priority}</div>
+          <div><span className="font-medium text-gray-400">{t('Үйлдэл:', 'Action:')}</span> {action}</div>
+        </div>
+        <div className="flex space-x-2 mt-3 pt-2 border-t border-gray-100">
+          <button className="px-3 py-1 bg-gray-100 rounded text-xs font-medium text-gray-700 hover:bg-gray-200">Send SMS</button>
+          <button className="px-3 py-1 bg-[#1A73E8] text-white rounded text-xs font-medium hover:bg-blue-700">New Email</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// TAB 3: ALERTS & ACTIONS
+function TabAlerts() {
+  const t = useT();
+  return (
+    <div className="animate-fade-in max-w-6xl space-y-8">
+      <div>
+        <SectionTitle><Star size={18} className="mr-2"/> {t('Дараагийн шилдэг санал', 'Next Best Offer')}</SectionTitle>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <NBOCard title={t('Платинум багц урамшуулал', 'Platinum Bundle Offer')} id="00021185" status={t('Идэвхтэй', 'Active')} dates="01/06/2026 – 31/12/2026" />
+          <NBOCard title={t('Цахилгаан автомашины зээл', 'Electric Car Loan')} id="00021190" status={t('Урьдчилан зөвшөөрөгдсөн', 'Pre-approved')} highlight />
+          <NBOCard title={t('Хүүнээс хүү бодох хадгаламж', 'Compound-interest Deposit')} id="00021184" status={t('Идэвхтэй', 'Active')} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="bg-white border border-red-200 rounded-2xl p-5 shadow-sm">
+          <SectionTitle><AlertTriangle size={18} className="mr-2 text-red-600"/> {t('Гээгдэх магадлал', 'Churn Probability')}</SectionTitle>
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-4">
+            <div className="relative w-32 h-32 flex-shrink-0">
+              <svg width="128" height="128" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#FEE2E2" strokeWidth="12" />
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#DC2626" strokeWidth="12" strokeDasharray="314" strokeDashoffset={314 * (1 - 0.82)} strokeLinecap="round" transform="rotate(-90 60 60)" />
+                <text x="60" y="72" textAnchor="middle" fontSize="36" fontWeight="900" fill="#DC2626">82</text>
+              </svg>
+            </div>
+            <div>
+              <p className="text-sm font-bold text-red-700 leading-snug mb-3">{t('Харилцагч гээгдэх магадлал өндөр. Тоглолтын дэвтрийг дагаж сануулга бүртгэнэ үү.', 'High churn probability — follow the playbook and log a reminder.')}</p>
+              <button className="px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-lg shadow-sm hover:bg-red-700">{t('Хадгалах алхмууд', 'Retention Steps')}</button>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mt-6 pt-4 border-t border-gray-100">
+            <div>
+              <h5 className="font-bold text-green-700 mb-2">{t('Эерэг хүчин зүйл', 'Positive Factors')}</h5>
+              <ul className="list-disc pl-4 space-y-1 text-gray-600">
+                <li>{t('Зээлийн оноо 720', 'Credit score 720')}</li>
+                <li>{t('9+ бүтээгдэхүүн', '9+ products')}</li>
+                <li>{t('Цалин тогтмол', 'Steady salary')}</li>
+              </ul>
+            </div>
+            <div>
+              <h5 className="font-bold text-red-700 mb-2">{t('Сөрөг хүчин зүйл', 'Negative Factors')}</h5>
+              <ul className="list-disc pl-4 space-y-1 text-gray-600">
+                <li>{t('Нээлттэй гомдол: 18', 'Open SRs: 18')}</li>
+                <li>{t('Дундаж үлдэгдэл буурсан', 'Avg bal down')}</li>
+                <li>{t('Өөр банканд данстай: Тийм', 'Acct elsewhere: Yes')}</li>
+                <li>{t('Гүйлгээ 35% буурсан', 'Txns down 35%')}</li>
+              </ul>
+            </div>
+          </div>
+          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-end space-x-2 text-xs text-gray-500">
+            <span>{t('Энэ оноо тустай юу?', 'Is this helpful?')}</span>
+            <button className="p-1.5 hover:bg-gray-100 rounded text-gray-400 hover:text-green-600"><ThumbsUp size={14}/></button>
+            <button className="p-1.5 hover:bg-gray-100 rounded text-gray-400 hover:text-red-600"><ThumbsDown size={14}/></button>
+          </div>
+        </div>
+
+        <div>
+          <SectionTitle><Info size={18} className="mr-2"/> {t('Дотоод дүн шинжилгээ', 'Insight')}</SectionTitle>
+          <div className="flex space-x-2 mb-4">
+            <span className="px-3 py-1 bg-gray-200 text-gray-800 text-xs font-bold rounded-full cursor-pointer">{t('Бүгд', 'All')}</span>
+            <span className="px-3 py-1 bg-gray-50 text-gray-500 hover:bg-gray-100 border border-gray-200 text-xs font-medium rounded-full cursor-pointer">{t('Сэрэмжлүүлэг', 'Alerts')}</span>
+            <span className="px-3 py-1 bg-gray-50 text-gray-500 hover:bg-gray-100 border border-gray-200 text-xs font-medium rounded-full cursor-pointer">{t('Бүтээгдэхүүн', 'Products')}</span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-3 border-l-4 border-red-500 bg-red-50 rounded-r-lg shadow-sm">
+              <h4 className="text-sm font-bold text-red-800 mb-1">{t('Өндөр сэрэмжлүүлэг', 'High Alert')}</h4>
+              <p className="text-xs text-gray-700 leading-tight">⚠️ {t('Гээгдэх эрсдэл өндөр: гүйлгээ 35% буурсан, саналуудад хариу өгөөгүй. Санал болгох: 5% кэшбэк, ипотекийн давуу хүү, RM зөвлөгөө.', 'High churn risk: txns down 35%, ignoring offers. Propose: 5% cashback, better mortgage rate, RM advice.')}</p>
+            </div>
+            <div className="p-3 border-l-4 border-amber-500 bg-amber-50 rounded-r-lg shadow-sm">
+              <h4 className="text-sm font-bold text-amber-800 mb-1">{t('Картын ашиглалт сэрэмжлүүлэг', 'Utilisation >60%')}</h4>
+              <p className="text-xs text-gray-700 leading-tight">{t('Алтан картыг Платинум карт руу ахиулахыг санал болгох.', 'Propose upgrade Golden Card to Platinum Card.')}</p>
+            </div>
+            <div className="p-3 border-l-4 border-blue-500 bg-blue-50 rounded-r-lg shadow-sm">
+              <h4 className="text-sm font-bold text-blue-800 mb-1">{t('Вэб хайлтын дүн шинжилгээ', 'Browsing Activity')}</h4>
+              <p className="text-xs text-gray-700 leading-tight">{t('Аялалын сайт үзсэн → Платинум картын аялалын даатгал, Lounge Key санал болго.', 'Browsed travel sites → Propose Platinum card travel insurance, Lounge Key.')}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NBOCard({ title, id, status, dates, highlight }) {
+  const t = useT();
+  return (
+    <div className={`p-4 rounded-xl border relative shadow-sm ${highlight ? 'border-[#1A73E8] bg-blue-50/50' : 'border-gray-200 bg-white'}`}>
+      {highlight && <div className="absolute top-0 right-0 bg-[#1A73E8] text-white text-[9px] font-bold px-2 py-0.5 rounded-bl-lg rounded-tr-xl">PRE-APPROVED</div>}
+      <h4 className="text-sm font-bold text-gray-900 leading-tight mb-2 pr-4">{title}</h4>
+      <div className="text-xs text-gray-600 space-y-1">
+        <div><span className="font-medium text-gray-400">ID:</span> <span className="text-[#1A73E8]">{id}</span></div>
+        <div><span className="font-medium text-gray-400">{t('Төлөв:', 'Status:')}</span> <span className="font-bold text-green-600">{status}</span></div>
+        {dates && <div><span className="font-medium text-gray-400">{t('Хүчинтэй:', 'Valid:')}</span> {dates}</div>}
+      </div>
+      <button className="mt-3 w-full py-1.5 border border-[#C2185B] text-[#C2185B] rounded text-xs font-bold hover:bg-pink-50 transition">{t('Дэлгэрэнгүй', 'View')}</button>
+    </div>
+  );
+}
+
+// TAB 4: DETAILED INFORMATION
+function TabDetailedInfo() {
+  const t = useT();
+  const [subTab, setSubTab] = useState('details');
+  const tabs = [
+    { id: 'details', label: t('Харилцагчийн дэлгэрэнгүй', 'Customer Details') },
+    { id: 'employment', label: t('Ажил эрхлэлт', 'Employment Details') },
+    { id: 'contact', label: t('Холбоо барих', 'Contact Info') },
+    { id: 'verification', label: t('Баталгаажуулалт', 'Verification') },
+    { id: 'business', label: t('Бизнес профайл', 'Business Profile') },
+  ];
+
+  return (
+    <div className="animate-fade-in max-w-5xl">
+      <SubTabStrip tabs={tabs} active={subTab} onChange={setSubTab} />
+      
+      <div className="bg-gray-50 border border-gray-100 rounded-xl p-6 shadow-inner">
+        {subTab === 'details' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+            <FormKV label={t('Дансны дугаар', 'Account ID')} value="00014820" />
+            <FormKV label={t('Эх хэл', 'Native Language')} value={t('Монгол', 'Mongolian')} />
+            <FormKV label={t('Нэр', 'Full Name')} value={t('Батбаярын Батбаяр', 'Batbayar Batbayar')} />
+            <FormKV label={t('Регистрийн дугаар', 'National Reg No.')} value="УБ79101078" highlight />
+            <FormKV label={t('Төрсөн огноо', 'Date of Birth')} value="14/10/1979" />
+            <FormKV label={t('Татварын дугаар', 'Tax ID')} value="7901011234" />
+            <FormKV label={t('Хүйс', 'Gender')} value={t('Эрэгтэй', 'Male')} />
+            <FormKV label={t('Бүлгийн дугаар', 'Group ID')} value="308120" />
+            <FormKV label={t('ЦИФ дугаар', 'CIF')} value="51002948" />
+            <FormKV label={t('Харилцагч болсон', 'Customer Since')} value="09/11/2016" />
+            <FormKV label={t('Салбар', 'Branch')} value={t('Тодорхойлоогүй', 'Not Specified')} />
+            <FormKV label={t('Харилцагчийн төрөл', 'Type')} value={t('Жижиглэн', 'Retail')} />
+            <FormKV label={t('Харилцагчийн үнэлгээ', 'Rating')} value="⭐⭐⭐⭐⭐" />
+            <FormKV label={t('Кампанит ажил', 'Campaign')} value={t('Татан авах хөтөлбөр', 'Acquisition Program')} />
+            <FormKV label={t('Эцэг эх данс', 'Parent Account')} value={<span className="text-[#1A73E8] cursor-pointer hover:underline">{t('(Шатлал харах)', '(Show Hierarchy)')}</span>} />
+            <FormKV label="Primary RM" value={t('Д.Мөнхбат', 'D. Munkhbat')} />
+            <FormKV label={t('Мэргэжилтэн', 'Specialist')} value={t('Б.Энхжин', 'B. Enkhjin')} />
+            <FormKV label="Churn Score" value={<span className="text-red-600 font-bold">82 👁</span>} />
+            <FormKV label="Account Status" value={<span className="text-green-600 font-bold">{t('Идэвхтэй', 'Active')}</span>} />
+          </div>
+        )}
+
+        {subTab === 'employment' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+            <FormKV label={t('Ажил олгогч', 'Employer')} value={t('Оюу Толгой ХХК', 'Oyu Tolgoi LLC')} highlight />
+            <FormKV label={t('Албан тушаал', 'Designation')} value={t('Ахлах инженер', 'Senior Engineer')} />
+            <FormKV label={t('Салбар', 'Industry')} value={t('Уул уурхай', 'Mining')} />
+            <FormKV label={t('Сарын цалин', 'Monthly Income')} value="₮6,500,000" />
+            <FormKV label={t('Ажилласан жил', 'Years employed')} value={t('11 жил', '11 years')} />
+            <FormKV label={t('Орлогын баталгаа', 'Income proof')} value={<span className="text-green-600 flex items-center"><CheckCircle2 size={14} className="mr-1"/> {t('Баталгаажсан', 'Verified')}</span>} />
+          </div>
+        )}
+
+        {subTab === 'contact' && (
+          <div className="grid grid-cols-1 gap-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormKV label={t('Гар утас', 'Mobile')} value="+976 9911****" />
+              <FormKV label={t('Имэйл', 'Email')} value="b***@gmail.com" />
+              <FormKV label="WhatsApp" value="+976 9911****" />
+              <FormKV label={t('Сувгийн сонголт', 'Channel Pref')} value="TDB Online + SMS" highlight />
+            </div>
+            <FormKV label={t('Гэрийн хаяг', 'Home Address')} value={t('Сүхбаатар дүүрэг, 1-р хороо, Энх тайвны өргөн чөлөө 19, Улаанбаатар, Монгол', 'Sükhbaatar district, Khoroo 1, Peace Avenue 19, Ulaanbaatar, Mongolia')} />
+            <FormKV label={t('Ажлын хаяг', 'Work Address')} value={t('Сүхбаатар дүүрэг, Олимпийн гудамж, Monnis Tower, 12 давхар', 'Sükhbaatar district, Olympic street, Monnis Tower, Floor 12')} />
+          </div>
+        )}
+
+        {subTab === 'verification' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+            <FormKV label={t('KYC төлөв', 'KYC Status')} value={<span className="text-green-600 font-bold flex items-center"><CheckCircle2 size={14} className="mr-1"/> {t('Баталгаажсан', 'Verified')}</span>} />
+            <FormKV label={t('eKYC эх сурвалж', 'eKYC Source')} value={t('DAN системээр', 'via DAN e-ID')} highlight />
+            <FormKV label={t('AML эрсдэл', 'AML Risk')} value={<span className="text-green-600">{t('Бага', 'Low')}</span>} />
+            <FormKV label={t('PEP (Улс төрд нөлөө бүхий)', 'PEP')} value={t('Үгүй', 'No')} />
+            <FormKV label={t('Баримтын төрөл', 'Doc Type')} value={t('Иргэний үнэмлэх', 'National ID')} />
+            <FormKV label={t('Хугацаа дуусах огноо', 'Expiry')} value="14/10/2034" />
+          </div>
+        )}
+
+        {subTab === 'business' && (
+          <div className="text-center py-12">
+            <div className="mx-auto w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-4"><Briefcase size={24} className="text-gray-400"/></div>
+            <h3 className="text-lg font-bold text-gray-700">{t('Хувь хүн — бизнес эрхэлдэггүй', 'Individual — no business')}</h3>
+            <p className="text-sm text-gray-500">{t('(Бизнес профайл олдсонгүй)', '(No linked business profiles found)')}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FormKV({ label, value, highlight }) {
+  return (
+    <div className="border-b border-gray-200 pb-2">
+      <div className="text-xs font-medium text-gray-500 mb-1">{label}</div>
+      <div className={`text-sm font-semibold ${highlight ? 'text-[#1A73E8]' : 'text-gray-900'}`}>{value}</div>
+    </div>
+  );
+}
+
+// TAB 5: FINANCIAL SNAPSHOT (Contains Recharts)
+function TabFinancial() {
+  const t = useT();
+  const [subTab, setSubTab] = useState('account');
+  const tabs = [
+    { id: 'account', label: t('Дансны дэлгэрэнгүй', 'Account Details') },
+    { id: 'wallet', label: t('Хэтэвчний хувь', 'Wallet Share') },
+    { id: 'financial', label: t('Санхүүгийн мэдээлэл', 'Financial Info') },
+    { id: 'facility', label: t('Эрхийн ашиглалт', 'Facility Utilisation') },
+  ];
+
+  return (
+    <div className="animate-fade-in max-w-6xl">
+      <SubTabStrip tabs={tabs} active={subTab} onChange={setSubTab} />
+
+      {subTab === 'account' && (
+        <div className="space-y-8">
+          <div>
+            <SectionTitle><Laptop size={18} className="mr-2"/> {t('Сувгийн ашиглалт', 'Channel Usage')}</SectionTitle>
+            <div className="flex flex-wrap gap-3">
+              <ChannelBadge name={t('Дебит карт', 'Debit')} active />
+              <ChannelBadge name={t('Кредит карт', 'Credit')} active />
+              <ChannelBadge name="TDB Online" active />
+              <ChannelBadge name="TDB Pay" active />
+              <ChannelBadge name="Apple Pay" active />
+              <ChannelBadge name="ATM" active />
+              <ChannelBadge name={t('Мессеж банк', 'SMS')} active />
+            </div>
+          </div>
+
+          <div>
+            <SectionTitle><Wallet size={18} className="mr-2"/> {t('Бүтээгдэхүүний эзэмшил', 'Product Holdings')}</SectionTitle>
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+              <div className="flex justify-between items-center p-3 border-b border-gray-200 bg-gray-50">
+                <div className="flex space-x-1 text-xs font-bold text-gray-500">
+                  <span className="px-2 py-1 bg-white border border-gray-200 rounded cursor-pointer hover:bg-gray-100">A-Z</span>
+                  <span className="px-2 py-1 bg-white border border-gray-200 rounded cursor-pointer hover:bg-gray-100">0-9</span>
+                </div>
+                <div className="text-xs font-medium text-gray-500">{t('1–6 бичлэг харуулж байна', 'Showing 1–6 Records')}</div>
+              </div>
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#FCE4EC] text-[#C2185B] text-xs font-bold">
+                  <tr>
+                    <th className="px-4 py-3 border-b border-pink-200">{t('Бүтээгдэхүүний ID', 'Product ID')}</th>
+                    <th className="px-4 py-3 border-b border-pink-200">{t('Ангилал', 'Category')}</th>
+                    <th className="px-4 py-3 border-b border-pink-200">{t('Нэр', 'Name')}</th>
+                    <th className="px-4 py-3 border-b border-pink-200">{t('Төлөв', 'Status')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-gray-800">
+                  <tr className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-[#1A73E8] font-medium cursor-pointer">00100112</td>
+                    <td className="px-4 py-3">{t('Зээл', 'Loans')}</td>
+                    <td className="px-4 py-3 font-medium">{t('Ипотекийн 6% зээл', '6% Mortgage')}</td>
+                    <td className="px-4 py-3 text-green-600 font-medium">{t('Идэвхтэй', 'Active')}</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-[#1A73E8] font-medium cursor-pointer">00100070</td>
+                    <td className="px-4 py-3">{t('Хадгаламж', 'Deposits')}</td>
+                    <td className="px-4 py-3 font-medium">{t('Хугацаатай хадгаламж', 'Term Deposit')}</td>
+                    <td className="px-4 py-3 text-green-600 font-medium">{t('Идэвхтэй', 'Active')}</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-[#1A73E8] font-medium cursor-pointer">00100066</td>
+                    <td className="px-4 py-3">{t('Карт', 'Cards')}</td>
+                    <td className="px-4 py-3 font-medium">{t('Britto Platinum дебит карт', 'Britto Platinum Debit')}</td>
+                    <td className="px-4 py-3 text-green-600 font-medium">{t('Идэвхтэй', 'Active')}</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-[#1A73E8] font-medium cursor-pointer">00100050</td>
+                    <td className="px-4 py-3">{t('Зээл', 'Loans')}</td>
+                    <td className="px-4 py-3 font-medium">{t('Шинэ автомашины зээл', 'New Car Loan')}</td>
+                    <td className="px-4 py-3 text-green-600 font-medium">{t('Идэвхтэй', 'Active')}</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-[#1A73E8] font-medium cursor-pointer">00100049</td>
+                    <td className="px-4 py-3">{t('Данс', 'Accounts')}</td>
+                    <td className="px-4 py-3 font-medium">{t('Харилцах данс — MNT/USD/CNY', 'Current Account')}</td>
+                    <td className="px-4 py-3 text-green-600 font-medium">{t('Идэвхтэй', 'Active')}</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-[#1A73E8] font-medium cursor-pointer">00100000</td>
+                    <td className="px-4 py-3">{t('Карт', 'Cards')}</td>
+                    <td className="px-4 py-3 font-medium">{t('Алтан кредит карт', 'Golden Credit')}</td>
+                    <td className="px-4 py-3 text-green-600 font-medium">{t('Идэвхтэй', 'Active')}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="bg-gray-50 p-2 space-y-1 border-t border-gray-200 text-xs">
+                {[
+                  t('Кредит карт', 'Credit Cards'), 
+                  t('Зээлийн гүйлгээ', 'Loan Transactions'), 
+                  t('Дансны жагсаалт', 'Account Lists'), 
+                  t('Картын гүйлгээ', 'Card Transactions')
+                ].map((l, i) => (
+                  <div key={i} className="flex justify-between items-center py-1.5 px-4 bg-white border border-gray-100 rounded hover:bg-gray-50 cursor-pointer">
+                    <span className="font-bold text-gray-700">{l}</span>
+                    <span className="text-[#1A73E8] font-medium">{t('Татах', 'Click here to Fetch')} ▾</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {subTab === 'wallet' && (
+        <div className="max-w-3xl">
+          <SectionTitle><PieChartIcon size={18} className="mr-2"/> {t('Хэтэвчний хувь', 'Wallet Share')}</SectionTitle>
+          <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm mb-4">
+            <h4 className="text-sm font-bold text-gray-800 mb-4 text-center">{t('TDB-н эзлэх хувь vs Бусад банк', 'TDB share vs other banks')}</h4>
+            <div className="w-full h-8 flex rounded-full overflow-hidden shadow-inner mb-4">
+              <div className="bg-[#1A73E8] h-full flex items-center justify-center text-white text-xs font-bold" style={{width: '64%'}}>TDB 64%</div>
+              <div className="bg-green-500 h-full flex items-center justify-center text-white text-xs font-bold" style={{width: '22%'}}>{t('Хаан 22%', 'Khan 22%')}</div>
+              <div className="bg-amber-500 h-full flex items-center justify-center text-white text-xs font-bold" style={{width: '14%'}}>{t('Голомт 14%', 'Golomt 14%')}</div>
+            </div>
+            <div className="flex justify-center space-x-6 text-xs font-medium text-gray-600">
+              <div className="flex items-center"><div className="w-3 h-3 bg-[#1A73E8] rounded-full mr-2"></div> TDB (₮445M)</div>
+              <div className="flex items-center"><div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div> {t('Хаан банк', 'Khan Bank')} (₮153M)</div>
+              <div className="flex items-center"><div className="w-3 h-3 bg-amber-500 rounded-full mr-2"></div> {t('Голомт банк', 'Golomt Bank')} (₮97M)</div>
+            </div>
+          </div>
+          <div className="p-3 bg-blue-50 border border-blue-100 rounded-lg text-sm text-blue-800 flex items-start">
+            <Info size={16} className="mt-0.5 mr-2 flex-shrink-0" />
+            <span><b>{t('Бусад банканд данстай — өсгөх боломж', 'Has accounts elsewhere — upsell opportunity')}.</b> {t('Харилцагч нь Хаан банканд цалингийн нэмэлт орлоготой байх магадлалтай.', 'Customer likely has additional salary income in Khan Bank.')}</span>
+          </div>
+        </div>
+      )}
+
+      {subTab === 'financial' && (
+        <div>
+          <SectionTitle><BarChart2 size={18} className="mr-2"/> {t('Санхүүгийн мэдээлэл', 'Financial Information')}</SectionTitle>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm h-80 flex flex-col">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 text-center">{t('Хадгаламж vs Зээл сүүлийн 6 сар', 'Deposits vs Loans, 6m')}</h4>
+              <div className="flex-1 min-h-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={barData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <XAxis dataKey="name" tick={{fontSize: 10}} />
+                    <YAxis tick={{fontSize: 10}} />
+                    <Tooltip cursor={{fill: '#f3f4f6'}} contentStyle={{fontSize: '12px', borderRadius: '8px'}} />
+                    <Legend wrapperStyle={{fontSize: '11px', paddingTop: '10px'}} />
+                    <Bar dataKey="deposits" name={t('Хадгаламж', 'Deposits')} fill="#10B981" radius={[4,4,0,0]} />
+                    <Bar dataKey="loans" name={t('Зээл', 'Loans')} fill="#DC2626" radius={[4,4,0,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm h-80 flex flex-col">
+              <h4 className="text-sm font-bold text-gray-800 mb-0 text-center">{t('Валютын бүтэц', 'Currency Exposure')}</h4>
+              <div className="flex-1 min-h-0 relative">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={90} paddingAngle={2} dataKey="value" stroke="none">
+                      {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{fontSize: '12px', borderRadius: '8px'}} />
+                    <Legend wrapperStyle={{fontSize: '11px'}} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none pb-4">
+                  <div className="text-center">
+                    <div className="text-sm font-bold text-gray-500">MNT</div>
+                    <div className="text-2xl font-black text-gray-900">78%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {subTab === 'facility' && (
+        <div className="max-w-3xl">
+          <SectionTitle><Activity size={18} className="mr-2"/> {t('Эрхийн ашиглалт', 'Facility Utilisation')}</SectionTitle>
+          <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-6">
+            <UtilBar label={t('Ипотекийн зээл ашиглалт', 'Mortgage Utilisation')} pct={86} used="₮310,000,000" limit="₮360,000,000" color="bg-blue-500" />
+            <UtilBar label={t('Автомашины зээл', 'Car Loan')} pct={71} used="₮95,000,000" limit="₮133,000,000" color="bg-[#C2185B]" />
+            <UtilBar label={t('Алтан картын лимит', 'Credit Card Limit')} pct={62} used="₮9,300,000" limit="₮15,000,000" color="bg-amber-500" />
+            <UtilBar label={t('Овердрафт', 'Overdraft')} pct={0} used="₮0" limit="₮5,000,000" color="bg-green-500" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChannelBadge({ name, active }) {
+  return (
+    <div className={`px-3 py-2 rounded-lg border flex items-center text-xs font-bold shadow-sm ${active ? 'border-green-200 bg-white' : 'border-gray-200 bg-gray-50'}`}>
+      <span className="mr-2 text-gray-800">{name}</span>
+      {active && <CheckCircle2 size={16} className="text-green-500" />}
+    </div>
+  );
+}
+
+function UtilBar({ label, pct, used, limit, color }) {
+  const t = useT();
+  return (
+    <div>
+      <div className="flex justify-between text-sm font-medium mb-1">
+        <span className="text-gray-800">{label}</span>
+        <span className="font-bold text-gray-900">{pct}%</span>
+      </div>
+      <div className="w-full bg-gray-100 rounded-full h-3 mb-1">
+        <div className={`${color} h-3 rounded-full transition-all duration-1000`} style={{ width: `${pct}%` }}></div>
+      </div>
+      <div className="flex justify-between text-[10px] text-gray-500 font-medium">
+        <span>{t('Ашигласан:', 'Used:')} {used}</span>
+        <span>{t('Нийт лимит:', 'Total Limit:')} {limit}</span>
+      </div>
+    </div>
+  );
+}
+
+// TAB 6: PROFILE
+function TabProfile() {
+  const t = useT();
+  const [subTab, setSubTab] = useState('general');
+  const [innerTab, setInnerTab] = useState('behavioral');
+  
+  const topTabs = [
+    { id: 'general', label: t('Ерөнхий профайл', 'General Profile') },
+    { id: 'nonres', label: t('Гадаад оршин суугч', 'Non-Resident') },
+  ];
+
+  const innerTabs = [
+    { id: 'behavioral', label: t('Зан төлөвийн мэдээлэл', 'Behavioral') },
+    { id: 'lifestyle', label: t('Амьдралын хэв маяг', 'Lifestyle') },
+    { id: 'locker', label: t('Сейфийн үйлчилгээ', 'Locker Services') },
+  ];
+
+  return (
+    <div className="animate-fade-in max-w-5xl">
+      <SubTabStrip tabs={topTabs} active={subTab} onChange={setSubTab} />
+      
+      {subTab === 'general' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <FormKV label={t('Гэрлэлтийн байдал', 'Marital Status')} value={t('Гэрлэсэн', 'Married')} />
+            <FormKV label={t('Ойн огноо', 'Anniversary')} value="02/09/2005" />
+            <FormKV label={t('Профайлын төрөл', 'Profile Type')} value={t('Хөрөнгө оруулалтын профайл', 'Investment')} highlight />
+          </div>
+
+          <div className="mt-8">
+            <SubTabStrip tabs={innerTabs} active={innerTab} onChange={setInnerTab} />
+            
+            <div className="bg-gray-50 p-6 rounded-xl border border-gray-200">
+              {innerTab === 'behavioral' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
+                  <FormKV label={t('Хөгжим', 'Music')} value={t('Монгол ардын, поп, рок', 'Mongolian folk, pop, rock')} />
+                  <FormKV label={t('Спорт', 'Sports')} value={t('Бөх, хөлбөмбөг, сагсан бөмбөг', 'Wrestling, football, basketball')} />
+                  <FormKV label={t('Урлаг', 'Arts')} value={t('Гэрэл зураг, уран зураг', 'Photography, painting')} />
+                  <FormKV label={t('Уран зохиол', 'Literature')} value={t('Бизнес, түүх', 'Business, history')} />
+                  <FormKV label={t('Кино', 'Movies')} value={t('Монгол, Холливуд', 'Mongolian, Hollywood')} />
+                  <FormKV label={t('Бусад сонирхол', 'Other')} value={t('Адал явдал, аялал', 'Adventure, travel')} />
+                </div>
+              )}
+              {innerTab === 'lifestyle' && (
+                <div className="text-sm text-gray-600 text-center py-8 italic">{t('Амьдралын хэв маягийн мэдээлэл бүрэн бус байна. Дараагийн уулзалтаар тодруулна уу.', 'Lifestyle information incomplete. Clarify during next meeting.')}</div>
+              )}
+              {innerTab === 'locker' && (
+                <div className="flex items-center justify-center p-8 bg-white rounded-lg border border-gray-200">
+                  <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mr-4"><Shield size={24}/></div>
+                  <div>
+                    <div className="text-lg font-bold text-gray-900">{t('Сейф №: B-204', 'Locker B-204')}</div>
+                    <div className="text-sm text-gray-600">{t('Сүхбаатар салбар', 'Sükhbaatar branch')} • <span className="text-green-600 font-bold">{t('Идэвхтэй', 'Active')}</span></div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// TAB 7: INTERACTIONS
+function TabInteractions() {
+  const t = useT();
+  const [subTab, setSubTab] = useState('interactions');
+  const tabs = [
+    { id: 'interactions', label: t('Харилцаа', 'Interactions') },
+    { id: 'related', label: t('Холбоотой хүмүүс', 'Related Contacts') },
+  ];
+
+  return (
+    <div className="animate-fade-in max-w-6xl">
+      <SubTabStrip tabs={tabs} active={subTab} onChange={setSubTab} />
+
+      {subTab === 'interactions' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="col-span-12 lg:col-span-4">
+            <SectionTitle><MessageSquare size={18} className="mr-2"/> {t('Харилцаа', 'Interactions')}</SectionTitle>
+            <div className="flex flex-wrap gap-2 mb-4">
+              <span className="px-2 py-1 bg-gray-800 text-white text-[10px] font-bold rounded cursor-pointer">{t('Бүгд', 'All')}</span>
+              <span className="px-2 py-1 bg-gray-100 text-gray-600 hover:bg-gray-200 text-[10px] font-bold rounded cursor-pointer">{t('Уулзалт', 'Visit')}</span>
+              <span className="px-2 py-1 bg-gray-100 text-gray-600 hover:bg-gray-200 text-[10px] font-bold rounded cursor-pointer">WhatsApp</span>
+              <span className="px-2 py-1 bg-gray-100 text-gray-600 hover:bg-gray-200 text-[10px] font-bold rounded cursor-pointer">{t('Имэйл', 'Email')}</span>
+            </div>
+            <div className="space-y-3">
+              <InteractionCard subject={t('Орон сууцны зээл авах хүсэлт', 'Home loan req')} type={t('Имэйл', 'Email')} date="14/10/2025" rm={t('Г.Сэргэлэн', 'G. Sergelen')} />
+              <InteractionCard subject={t('Хадгаламж сунгах уулзалт', 'Deposit renewal')} type={t('Уулзалт', 'Meeting')} date="14/07/2025" rm={t('Тодорхойлоогүй', 'Not specified')} />
+            </div>
+          </div>
+
+          <div className="col-span-12 lg:col-span-4">
+            <SectionTitle><CheckCircle2 size={18} className="mr-2"/> {t('Холбоо барьж байх аялал', 'Keep In Touch Journey')}</SectionTitle>
+            <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+              <div className="bg-gray-50 p-3 border-b border-gray-200 flex justify-between items-center">
+                <div className="text-[10px] font-bold text-gray-600 uppercase">{t('8 алхам / 105 хоног / 0% явц', '8 steps / 105 days / 0% done')}</div>
+                <button className="text-[10px] font-bold text-[#C2185B] bg-[#FCE4EC] px-2 py-0.5 rounded hover:bg-pink-200">{t('Түр зогсоох', 'Pause')}</button>
+              </div>
+              <div className="p-4 space-y-4">
+                <JourneyStep title={t('Элссэнд баярлалаа', 'Thank You for Joining')} date={t('20-Арван нэг', '20-Nov')} active />
+                <JourneyStep title={t('Дансны эзэнд мэндчилгээ', 'Greet Account Holder')} date={t('21-Арван нэг', '21-Nov')} />
+                <JourneyStep title={t('1 сарын имэйл', '1-Month Email')} date={t('20-Арван хоёр', '20-Dec')} />
+                <JourneyStep title={t('2 сарын дуудлага', '2-Month Call')} date={t('19-Нэг сар', '19-Jan')} />
+              </div>
+            </div>
+          </div>
+
+          <div className="col-span-12 lg:col-span-4">
+            <SectionTitle><Activity size={18} className="mr-2"/> {t('Үйл ажиллагаа', 'Activities')}</SectionTitle>
+            <div className="flex space-x-2 mb-4 pb-4 border-b border-gray-100 overflow-x-auto hide-scrollbar">
+              <button className="p-1.5 bg-gray-100 rounded hover:bg-gray-200 text-gray-700" title="Имэйл бичих"><Mail size={16}/></button>
+              <button className="p-1.5 bg-gray-100 rounded hover:bg-gray-200 text-gray-700" title="Дуудлага бүртгэх"><PhoneCall size={16}/></button>
+              <button className="p-1.5 bg-gray-100 rounded hover:bg-gray-200 text-gray-700" title="Шинэ уулзалт"><Calendar size={16}/></button>
+              <button className="p-1.5 bg-[#C2185B] text-white rounded hover:bg-pink-700 text-xs font-bold px-3">{t('Шинэ', 'New')}</button>
+            </div>
+            <div className="space-y-3">
+              <ActivityCard title={t('Б.Батбаяртай зээлийн талаар ярих дуудлага товлох', 'Schedule call w/ Batbayar re loan')} date="26/05/2026" rm={t('Д.Мөнхбат', 'D. Munkhbat')} priority={t('Энгийн', 'Normal')} />
+              <ActivityCard title={t('Б.Батбаяртай дараагийн холбоо', 'Follow up w/ Batbayar')} date="23/05/2026" rm={t('Х.Батдэлгэр', 'Kh. Batdelger')} priority={t('Өндөр', 'High')} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InteractionCard({ subject, type, date, rm }) {
+  const t = useT();
+  return (
+    <div className="p-3 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow transition cursor-pointer">
+      <h4 className="text-xs font-bold text-[#1A73E8] leading-tight mb-2 hover:underline">{subject}</h4>
+      <div className="grid grid-cols-2 gap-2 text-[10px] text-gray-600">
+        <div><span className="text-gray-400">{t('Эх сурвалж:', 'Source:')}</span> <span className="font-semibold">{type}</span></div>
+        <div><span className="text-gray-400">{t('Огноо:', 'Date:')}</span> {date}</div>
+        <div className="col-span-2"><span className="text-gray-400">{t('Хариуцагч:', 'Assignee:')}</span> {rm}</div>
+      </div>
+    </div>
+  );
+}
+
+function JourneyStep({ title, date, active }) {
+  return (
+    <div className="flex items-start">
+      <div className="flex flex-col items-center mr-3">
+        <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${active ? 'border-[#C2185B] bg-[#C2185B]' : 'border-gray-300 bg-white'}`}></div>
+        <div className="w-0.5 h-6 bg-gray-200 mt-1"></div>
+      </div>
+      <div className="-mt-1">
+        <div className={`text-xs font-bold leading-tight ${active ? 'text-gray-900' : 'text-gray-500'}`}>{title}</div>
+        <div className="text-[10px] font-bold text-red-500 mt-0.5">Due by {date}</div>
+      </div>
+    </div>
+  );
+}
+
+function ActivityCard({ title, date, rm, priority }) {
+  return (
+    <div className="p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
+      <h4 className="text-xs font-bold text-gray-900 leading-tight mb-2">{title}</h4>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-gray-600">
+        <div className="flex items-center"><Calendar size={12} className="mr-1"/> To-Do {date}</div>
+        <div className="flex items-center"><User size={12} className="mr-1"/> {rm}</div>
+        <div className="flex items-center px-1.5 py-0.5 bg-gray-100 rounded font-medium">{priority}</div>
+      </div>
+    </div>
+  );
+}
+
+// TAB 8: LEADS & CASES
+function TabLeadsCases() {
+  const t = useT();
+  const [subTab, setSubTab] = useState('leads');
+  const tabs = [
+    { id: 'leads', label: t('Холбоотой лид', 'Related Leads') },
+    { id: 'cases', label: t('Холбоотой кэйс', 'Related Cases') },
+  ];
+
+  return (
+    <div className="animate-fade-in max-w-6xl">
+      <SubTabStrip tabs={tabs} active={subTab} onChange={setSubTab} />
+
+      {subTab === 'leads' && (
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="flex justify-between items-center p-3 border-b border-gray-200 bg-gray-50">
+            <div className="flex space-x-1 text-xs font-bold text-gray-500">
+              <span className="px-2 py-1 bg-white border border-gray-200 rounded cursor-pointer hover:bg-gray-100">A-Z</span>
+              <span className="px-2 py-1 bg-white border border-gray-200 rounded cursor-pointer hover:bg-gray-100">0-9</span>
+            </div>
+            <div className="text-xs font-medium text-gray-500 flex items-center">
+              <span className="mr-4">{t('Хуудсанд: 10 ▾', 'Show Per Page: 10 ▾')}</span>
+              <span>{t('1–10 бичлэг', 'Showing 1–10')}</span>
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm whitespace-nowrap">
+              <thead className="bg-[#FCE4EC] text-[#C2185B] text-xs font-bold">
+                <tr>
+                  <th className="px-4 py-3 border-b border-pink-200">{t('Пайплайн нэр', 'Pipeline Name')}</th>
+                  <th className="px-4 py-3 border-b border-pink-200">{t('Бүтээгдэхүүн', 'Product')}</th>
+                  <th className="px-4 py-3 border-b border-pink-200">{t('Төлөв', 'Status')}</th>
+                  <th className="px-4 py-3 border-b border-pink-200">{t('Утас', 'Mobile')}</th>
+                  <th className="px-4 py-3 border-b border-pink-200">{t('Үүсгэсэн', 'Created On')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 text-gray-800 text-xs">
+                <tr className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-bold text-[#1A73E8] cursor-pointer">{t('Б.Батбаяр — Ипотек', 'B. Batbayar — Mortgage')}</td>
+                  <td className="px-4 py-3">{t('Ипотекийн зээл', 'Mortgage')}</td>
+                  <td className="px-4 py-3 font-medium text-amber-600 bg-amber-50 rounded">{t('Шинэ лид', 'New Lead')}</td>
+                  <td className="px-4 py-3">+976 9911****</td>
+                  <td className="px-4 py-3 text-gray-500">12/03/2026</td>
+                </tr>
+                <tr className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-bold text-[#1A73E8] cursor-pointer">{t('С.Оюунчимэг', 'S. Oyunchimeg')}</td>
+                  <td className="px-4 py-3">{t('Хадгаламж', 'Savings')}</td>
+                  <td className="px-4 py-3 font-medium text-green-600">{t('Данс нээсэн', 'Account Opened')}</td>
+                  <td className="px-4 py-3">+976 9909****</td>
+                  <td className="px-4 py-3 text-gray-500">07/05/2025</td>
+                </tr>
+                <tr className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-bold text-[#1A73E8] cursor-pointer">{t('Т.Ганболд', 'T. Ganbold')}</td>
+                  <td className="px-4 py-3">{t('Цалингийн зээл', 'Salary Loan')}</td>
+                  <td className="px-4 py-3 font-medium text-blue-600">{t('Хуваарилсан', 'Assigned')}</td>
+                  <td className="px-4 py-3">+976 9805****</td>
+                  <td className="px-4 py-3 text-gray-500">09/01/2026</td>
+                </tr>
+                <tr className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-bold text-[#1A73E8] cursor-pointer">{t('Ж.Нарантуяа', 'J. Narantuya')}</td>
+                  <td className="px-4 py-3">Britto Lady {t('карт', 'card')}</td>
+                  <td className="px-4 py-3 font-medium text-gray-600">{t('Баримт хүлээж буй', 'Waiting')}</td>
+                  <td className="px-4 py-3">+976 8859****</td>
+                  <td className="px-4 py-3 text-gray-500">08/05/2025</td>
+                </tr>
+                <tr className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-bold text-[#1A73E8] cursor-pointer">{t('Н.Тэмүүлэн', 'N. Temuulen')}</td>
+                  <td className="px-4 py-3">{t('Шинэ авто зээл', 'Car Loan')}</td>
+                  <td className="px-4 py-3 font-medium text-[#1A73E8]">Click here</td>
+                  <td className="px-4 py-3">+976 9966****</td>
+                  <td className="px-4 py-3 text-gray-500">30/04/2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="p-2 bg-gray-50 border-t border-gray-200 flex justify-center space-x-1">
+             <span className="w-6 h-6 flex items-center justify-center bg-gray-200 rounded text-xs text-gray-500 cursor-not-allowed">&lt;</span>
+             <span className="w-6 h-6 flex items-center justify-center bg-[#C2185B] rounded text-xs text-white font-bold cursor-pointer">1</span>
+             <span className="w-6 h-6 flex items-center justify-center bg-white border border-gray-200 rounded text-xs hover:bg-gray-100 cursor-pointer">2</span>
+             <span className="w-6 h-6 flex items-center justify-center bg-white border border-gray-200 rounded text-xs hover:bg-gray-100 cursor-pointer">&gt;</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+    import { createRoot } from 'react-dom/client';
+    const root = createRoot(document.getElementById('root'));
+    root.render(<TDBCustomer360 />);
+  </script>
+</body>
+</html>
